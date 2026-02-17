@@ -1,0 +1,21 @@
+id,name,email,department,salary,joinDate
+1,Liam Carter,liam.carter@company.com,Engineering,99000,2022-02-14
+2,Olivia Martinez,olivia.martinez@company.com,Marketing,73000,2021-05-20
+3,Noah Robinson,noah.robinson@company.com,Finance,88000,2020-09-12
+4,Emma Clark,emma.clark@company.com,HR,67000,2023-01-08
+5,William Lewis,william.lewis@company.com,Engineering,104000,2019-11-19
+6,Ava Walker,ava.walker@company.com,Sales,76000,2022-07-03
+7,James Hall,james.hall@company.com,IT,92000,2021-04-27
+8,Sophia Allen,sophia.allen@company.com,Finance,91000,2023-06-15
+9,Benjamin Young,benjamin.young@company.com,Engineering,97000,2020-12-30
+10,Mia Hernandez,mia.hernandez@company.com,Marketing,74500,2022-03-10
+11,Lucas King,lucas.king@company.com,Operations,83000,2021-08-18
+12,Charlotte Wright,charlotte.wright@company.com,HR,69000,2020-10-05
+13,Elijah Lopez,elijah.lopez@company.com,Engineering,101000,2023-02-21
+14,Amelia Hill,amelia.hill@company.com,Sales,78000,2021-09-14
+15,Mason Scott,mason.scott@company.com,Finance,94000,2019-06-25
+16,Harper Green,harper.green@company.com,IT,87000,2022-11-02
+17,Ethan Adams,ethan.adams@company.com,Engineering,96000,2020-04-17
+18,Evelyn Baker,evelyn.baker@company.com,Marketing,72000,2023-05-09
+19,Alexander Nelson,alexander.nelson@company.com,Operations,85000,2021-01-30
+20,Abigail Carter,abigail.carter@company.com,HR,70000,2022-08-12

@@ -1,0 +1,33 @@
+source:
+  filePath: "sample-data/employees.csv"
+  format: "CSV"
+
+sinks:
+  rest:
+    enabled: true
+    endpoint: "http://mock-rest-api/ingest"
+    rateLimit: 50        # requests per second
+    maxRetries: 3
+
+  grpc:
+    enabled: true
+    endpoint: "mock-grpc-server:9090"
+    rateLimit: 100
+    maxRetries: 3
+
+  messageQueue:
+    enabled: true
+    topic: "employee-events"
+    rateLimit: 200
+    maxRetries: 3
+
+  wideColumnDb:
+    enabled: true
+    table: "employees"
+    rateLimit: 1000
+    maxRetries: 3
+
+orchestrator:
+  threadPoolSize: 8
+  queueCapacity: 1000    # BlockingQueue size (backpressure control)
+  metricsIntervalSeconds: 5

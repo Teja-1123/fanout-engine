@@ -1,0 +1,8 @@
+version: '3.8'
+services:
+  fanout-engine:
+    build: .
+    environment:
+      - JAVA_OPTS=-Xmx512m
+    volumes:
+      - ./sample-data:/app/sample-data

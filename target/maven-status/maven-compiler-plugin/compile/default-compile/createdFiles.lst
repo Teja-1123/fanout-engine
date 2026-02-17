@@ -1,0 +1,17 @@
+com\fanout\transformation\Transformer.class
+com\fanout\transformation\ProtobufTransformer.class
+com\fanout\transformation\XmlTransformer.class
+com\fanout\observability\MetricsReporter.class
+com\fanout\transformation\AvroTransformer.class
+com\fanout\config\AppConfig.class
+com\fanout\model\Record.class
+com\fanout\orchestrator\FanOutOrchestrator.class
+com\fanout\sinks\MessageQueueSink.class
+com\fanout\App.class
+com\fanout\ingestion\CsvFileReader.class
+com\fanout\transformation\JsonTransformer.class
+com\fanout\config\AppConfig$SinkConfig.class
+com\fanout\sinks\RestApiSink.class
+com\fanout\sinks\Sink.class
+com\fanout\sinks\WideColumnDbSink.class
+com\fanout\sinks\GrpcSink.class
