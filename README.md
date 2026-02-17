@@ -1,206 +1,188 @@
-🚀 High-Throughput Fan-Out Engine
-📌 Overview
+# 🚀 High-Throughput Fan-Out Engine
 
-This project implements a Distributed Data Fan-Out & Transformation Engine in Java 21.
+![Java](https://img.shields.io/badge/Java-21-blue)
+![Maven](https://img.shields.io/badge/Build-Maven-orange)
+![Concurrency](https://img.shields.io/badge/Concurrency-Virtual%20Threads-green)
+![Status](https://img.shields.io/badge/Project-Completed-brightgreen)
+
+---
+
+## 📌 Overview
+
+This project implements a **Distributed Data Fan-Out & Transformation Engine** in **Java 21**.
 
 The system reads records from a large CSV file and distributes them to multiple mock sinks in parallel while ensuring:
 
-Streaming ingestion (no full file load into memory)
+- ✅ Streaming ingestion (no full file load into memory)
+- ✅ Backpressure handling
+- ✅ Dynamic rate limiting
+- ✅ Retry & resilience
+- ✅ Observability metrics
+- ✅ Zero data loss
 
-Backpressure handling
+This project simulates a **production-grade backend data pipeline** used in modern distributed systems.
 
-Dynamic rate limiting
+---
 
-Retry & resilience
+## 🏗 Architecture
 
-Observability metrics
+### 🔹 High-Level Flow
 
-Zero data loss
-
-This project simulates a production-grade backend data pipeline used in modern distributed systems.
-
-🏗 Architecture
-High-Level Flow
+```
 CSV File
    ↓
-[CsvFileReader]
+CsvFileReader (Streaming)
    ↓
 BlockingQueue (Backpressure Buffer)
    ↓
-[FanOutOrchestrator]
-   ↓  (Parallel Execution via Virtual Threads)
+FanOutOrchestrator (Virtual Threads)
+   ↓
+Parallel Distribution to Sinks
+```
 
-┌────────────────────────────────────────────────────┐
-↓               ↓              ↓              ↓
-REST API      gRPC         Message Queue   Wide-Column DB
-(JSON)     (Protobuf)        (XML)         (Avro/Map)
-└────────────────────────────────────────────────────┘
+### 🔹 Supported Sinks
 
-⚙️ Setup & Run
-1️⃣ Build Project
+- 🌐 REST API → JSON
+- ⚡ gRPC → Protobuf
+- 📩 Message Queue → XML
+- 🗄 Wide-Column Database → Avro / Map
+
+---
+
+## ⚙️ Setup & Run
+
+### 1️⃣ Build Project
+
+```bash
 mvn clean compile
+```
 
-2️⃣ Run Application
+### 2️⃣ Run Application
+
+```bash
 mvn exec:java
+```
 
-3️⃣ Run with Limited Memory (Streaming Proof)
+### 3️⃣ Run with Limited Memory (Streaming Proof)
+
+```bash
 mvn exec:java -Dexec.args="" -Djava.opts="-Xmx512m"
+```
 
+This confirms:
+- The entire file is NOT loaded into memory.
+- The application works even with a small heap.
+- Streaming architecture is correctly implemented.
 
-This proves:
+---
 
-The entire file is NOT loaded into memory.
+## 🧠 Design Decisions
 
-The application works even with small heap size.
+### 🔹 Streaming & Memory Management
 
-Streaming architecture is correctly implemented.
+- File is processed **line-by-line**.
+- No in-memory accumulation of entire dataset.
+- Suitable for very large files (100GB+ conceptually).
+- Stable memory footprint.
 
-🧠 Design Decisions
-✅ Streaming & Memory Management
+---
 
-CSV file is read line-by-line using Apache Commons CSV.
-
-No in-memory accumulation of full dataset.
-
-System can conceptually process very large files (100GB+).
-
-Memory footprint remains stable regardless of file size.
-
-✅ Backpressure
-
-Used:
-
-LinkedBlockingQueue<>(queueCapacity)
-
-
-Producer inserts records using queue.put() (blocking call).
-
-If sinks are slow, the queue fills up.
-
-Producer automatically blocks until space is available.
-
-Prevents OutOfMemoryError.
-
-Ensures stable system performance.
-
-✅ Concurrency Model
-
-Used Java 21 Virtual Threads:
-
-Executors.newVirtualThreadPerTaskExecutor()
-
-
-Advantages:
-
-Lightweight threads.
-
-Thousands of concurrent tasks possible.
-
-No heavy OS thread overhead.
-
-Scales linearly with CPU cores.
-
-Each sink processes records in parallel.
-
-✅ Transformation Layer (Strategy Pattern)
-
-Each sink requires a different format:
-
-REST → JSON
-
-gRPC → Protobuf
-
-Message Queue → XML
-
-Wide-Column DB → Avro / Map
-
-Each transformer implements a common interface:
-
-Transformer<T>
-
-
-This makes the system:
-
-Extensible
-
-Cleanly designed
-
-Easy to maintain
-
-Adding a new format requires only a new transformer class.
-
-✅ Rate Limiting (Dynamic Throttling)
+### 🔹 Backpressure
 
 Implemented using:
 
-Guava RateLimiter
+```java
+LinkedBlockingQueue<>(queueCapacity);
+```
 
+- Producer blocks when queue is full.
+- Automatically slows ingestion if sinks are slow.
+- Prevents OutOfMemoryError.
+- Ensures stable system performance.
 
-Each sink has configurable rate limits:
+---
 
-REST → e.g., 50 req/sec
+### 🔹 Concurrency Model
 
-gRPC → configurable
+Using Java 21 Virtual Threads:
 
-MQ → configurable
+```java
+Executors.newVirtualThreadPerTaskExecutor();
+```
 
-DB → e.g., 1000 req/sec
+Benefits:
+- Lightweight threads
+- Thousands of concurrent tasks
+- Minimal OS overhead
+- Linear scalability
 
-This prevents overwhelming downstream systems.
+Each sink runs in parallel.
 
-✅ Retry & Dead Letter Queue (DLQ)
+---
 
-Each record gets up to 3 retries.
+### 🔹 Transformation Layer (Strategy Pattern)
 
-Exponential backoff:
+Each sink requires different formats:
 
-100ms
+- REST → JSON
+- gRPC → Protobuf
+- MQ → XML
+- DB → Avro / Map
 
-200ms
+Implemented via a `Transformer` interface.
 
-300ms
+✔ Easy to extend  
+✔ Clean separation of logic  
+✔ No orchestrator modification needed  
 
-If all retries fail:
+---
 
-Record is added to in-memory DLQ.
+### 🔹 Rate Limiting
 
-Guarantee:
+Implemented using **Guava RateLimiter**.
 
-Every record results in either:
+Each sink has independent configurable rate limits.
 
-Success
+Prevents overwhelming downstream services.
 
-Failure (after retries)
+---
 
-No silent data loss.
+### 🔹 Retry & Dead Letter Queue (DLQ)
 
-✅ Observability
+- Maximum 3 retries per record.
+- Exponential backoff strategy.
+- Failed records stored in Dead Letter Queue.
+- No silent data loss.
+
+---
+
+### 🔹 Observability
 
 Every 5 seconds the system prints:
 
-Total records processed
+- Total records processed
+- Throughput (records/sec)
+- Success count per sink
+- Failure count per sink
 
-Throughput (records/sec)
+Example:
 
-Success count per sink
-
-Failure count per sink
-
-Example Output:
-
+```
 [Metrics - 5s]
-Total Processed: 10
-Throughput: 144 records/sec
+Total Processed: 1,200
+Throughput: 240 records/sec
 
-REST   → Success: 10 | Failures: 0
-gRPC   → Success: 10 | Failures: 0
-MQ     → Success: 10 | Failures: 0
-DB     → Success: 10 | Failures: 0
+REST → Success: 1180 | Failures: 20
+gRPC → Success: 1195 | Failures: 5
+MQ   → Success: 1200 | Failures: 0
+DB   → Success: 1198 | Failures: 2
+```
 
+---
 
-This simulates production-grade monitoring.
+## 📂 Project Structure
 
-📂 Project Structure
+```
 src/
  ├── ingestion/
  ├── transformation/
@@ -213,53 +195,65 @@ src/
 pom.xml
 application.yaml
 sample.csv
+README.md
+```
 
-🧩 Design Patterns Used
-Pattern	Purpose
-Strategy Pattern	Different transformations per sink
-Producer-Consumer	Ingestion → Distribution flow
-Factory (Optional)	Sink creation
-Executor-based concurrency	Parallel processing
-🛡 Zero Data Loss Guarantee
+---
 
-For every record in the source file:
+## 🛡 Zero Data Loss Guarantee
 
-It is either successfully delivered
+Every record results in:
 
-Or recorded as failed after retries
+- ✅ Success
+OR
+- ❌ Failure (after retries, captured in DLQ)
 
-No record is ignored.
+No record is ignored or silently dropped.
 
-📌 Assumptions
+---
 
-Input file is well-formed CSV.
-
-Sinks are mock implementations.
-
-Network failures are simulated.
-
-DLQ is in-memory (can be extended to persistent storage).
-
-⚡ Scalability
+## ⚡ Scalability
 
 The system scales based on:
 
-Available CPU cores
+- CPU cores
+- Thread pool size
+- Queue capacity
+- Rate limits
 
-Thread pool size
+Virtual threads enable high concurrency without heavy OS threads.
 
-Queue capacity
+---
 
-Rate limits
+## 🧪 Testing Strategy
 
-Virtual threads allow high concurrency with minimal overhead.
+- Unit tests for transformers
+- Integration tests for orchestrator
+- Mockito for mocking sinks
+- Verified streaming using limited heap
 
-🧪 Testing Strategy
+---
 
-Unit tests for transformers
+## 🔮 Future Improvements
 
-Integration tests for orchestrator
+- Persistent Dead Letter Queue
+- Real REST/gRPC integrations
+- Kafka-based distribution
+- Prometheus metrics
+- Docker containerization
+- Horizontal scaling
 
-Mockito used for mocking sinks
+---
 
-Verified streaming with limited heap (-Xmx512m)
+## 🎯 Key Highlights
+
+- 🚀 Streaming architecture
+- 🧵 Virtual thread concurrency
+- 🛡 Backpressure-safe design
+- 🔄 Retry & resilience
+- 📊 Production-style metrics
+- 🧩 Extensible architecture
+
+---
+
+**Built to demonstrate scalable, resilient backend engineering principles.**
